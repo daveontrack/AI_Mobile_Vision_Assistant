@@ -129,6 +129,25 @@ function needGbFor(tier) {
   return TIERS[tier].needGb;
 }
 
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    const req = net.request({ url, headers: { "User-Agent": "arynox-desktop" } });
+    req.on("response", (resp) => {
+      let body = "";
+      resp.on("data", (c) => (body += c));
+      resp.on("end", () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
 function downloadTo(url, dest, onProgress) {
   return new Promise((resolve, reject) => {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -209,27 +228,17 @@ async function installLlama(providerArg) {
   if (fs.existsSync(exe)) return;
   log("info", `Provider: ${PROVIDERS[provider].label}`);
   log("info", "Fetching latest llama.cpp release...");
-  const api = net.request({
-    url: "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
-    headers: { "User-Agent": "arynox-desktop" },
-  });
-  const assets = await new Promise((resolve, reject) => {
-    api.on("response", (resp) => {
-      let body = "";
-      resp.on("data", (c) => (body += c));
-      resp.on("end", () => {
-        try {
-          resolve(JSON.parse(body).assets || []);
-        } catch (e) {
-          reject(e);
-        }
-      });
-    });
-    api.on("error", reject);
-    api.end();
-  });
-  const asset = assets.find((a) => a.name.endsWith(pattern));
-  if (!asset) throw new Error(`no asset ${pattern}`);
+  // /releases/latest can point at a semver release with no binaries, so scan the
+  // recent releases list and take the first one that actually ships our asset.
+  const releases = await fetchJson(
+    "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10"
+  );
+  let asset = null;
+  for (const rel of releases) {
+    asset = (rel.assets || []).find((a) => a.name.endsWith(pattern));
+    if (asset) break;
+  }
+  if (!asset) throw new Error(`no asset ${pattern} in recent llama.cpp releases`);
   log("info", `Downloading ${asset.name}...`);
   await downloadTo(asset.browser_download_url, path.join(DATA_DIR, asset.name), (w, t) =>
     send("progress", { label: asset.name, written: w, total: t })
