@@ -4,6 +4,8 @@ from arynox import brain, config, llm, speech, vision
 from arynox.local import ensure_server, stop_server
 
 
+import utils.transport
+import utils.session
 def demo(cfg):
     ai = llm.ArynoxAI(cfg)
     backend = "local" if ai.local.available() else ("gemini" if ai.gemini.available() else "none")
