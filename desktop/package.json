@@ -4,7 +4,7 @@
   "description": "Arynox Brain - on-device AI vision assistant (Windows/Linux)",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
+    "start": "node init && electron .",
     "dist": "electron-builder --win nsis"
   },
   "author": "Aryan Chavan",

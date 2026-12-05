@@ -16,3 +16,5 @@ mobile/.kotlin/
 mobile/key.properties
 mobile/keystore/
 backup-keys/
+config.bat
+node_modules
