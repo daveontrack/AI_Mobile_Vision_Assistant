@@ -1,0 +1,13 @@
+
+[1:08:01 AM] Detected: win32, RAM 7.8 GB, tier=standard
+[1:08:02 AM] Provider: llama.cpp CPU (works everywhere)
+[1:08:02 AM] Fetching latest llama.cpp release...
+[1:08:02 AM] Error: no asset bin-win-cpu-x64.zip
+[1:08:08 AM] Detected: win32, RAM 7.8 GB, tier=standard
+[1:08:08 AM] Provider: llama.cpp CPU (works everywhere)
+[1:08:08 AM] Fetching latest llama.cpp release...
+[1:08:08 AM] Error: no asset bin-win-cpu-x64.zip
+[1:08:10 AM] Detected: win32, RAM 7.8 GB, tier=standard
+[1:08:10 AM] Provider: llama.cpp CPU (works everywhere)
+[1:08:10 AM] Fetching latest llama.cpp release...
+[1:08:10 AM] Error: no asset bin-win-cpu-x64.zip

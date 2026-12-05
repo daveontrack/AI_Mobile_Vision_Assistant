@@ -10,7 +10,9 @@ const DATA_DIR = path.join(os.homedir(), ".arynox");
 const MODELS_DIR = path.join(DATA_DIR, "models");
 const LLAMA_DIR = path.join(DATA_DIR, "llama");
 const APP_DIR = path.join(DATA_DIR, "app");
-const EXA_API_KEY = "6bcaffb7-40d4-4bed-a394-a9ca245786ec";
+// Web search key comes from the environment so no secret is committed.
+// Set EXA_API_KEY before launching the app to enable [SEARCH: ...] lookups.
+const EXA_API_KEY = (process.env.EXA_API_KEY || "").trim();
 
 const TIERS = {
   lite: {
@@ -382,6 +384,7 @@ async function chatOpenAI(messages) {
 }
 
 async function exaSearch(query) {
+  if (!EXA_API_KEY) return "(web search unavailable: EXA_API_KEY is not set)";
   try {
     const resp = await fetch("https://api.exa.ai/search", {
       method: "POST",
@@ -424,6 +427,10 @@ async function chatWithSearch(text, imageB64) {
   const m = reply.match(/\[SEARCH:\s*([^\]]+)\]/i);
   if (m) {
     const query = m[1].trim();
+    if (!EXA_API_KEY) {
+      log("info", "Web search is off - set EXA_API_KEY to enable it.");
+      return `I can't look that up right now - web search needs an EXA_API_KEY.`;
+    }
     log("info", `Web search: ${query}`);
     const results = await exaSearch(query);
     const follow = await chatOpenAI([

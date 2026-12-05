@@ -66,6 +66,25 @@ npx electron-builder --win nsis      # -> dist/Arynox-Setup-1.2.0.exe
 The app detects your PC (RAM, NVIDIA GPU, OS), downloads the matching
 llama.cpp build and models, and gives you a chat + vision UI — all offline.
 
+Web search is optional and off unless you provide an [Exa](https://exa.ai) API
+key in the `EXA_API_KEY` environment variable before starting the app:
+
+```
+# bash / WSL
+export EXA_API_KEY=your-key-here && npm start
+```
+
+```bat
+:: cmd
+set EXA_API_KEY=your-key-here && npm start
+```
+
+```powershell
+$env:EXA_API_KEY="your-key-here"; npm start
+```
+
+Without the variable the app runs normally and simply skips lookups.
+
 ### Android app (APK)
 
 ```
